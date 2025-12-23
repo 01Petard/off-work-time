@@ -52,6 +52,10 @@
       text-shadow: 0 0 15px rgba(125,252,255,0.75);
       margin-bottom: 1rem;
     }
+    .time.small-text {
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      letter-spacing: 0.1em;
+    }
     .status {
       font-size: 1.1rem;
       color: rgba(255,255,255,0.85);
@@ -150,6 +154,19 @@
         statusEl.innerHTML = '今天是 <span>休息日</span>，好好放松吧！';
         return;
       }
+      
+      // 判断是否在下班时间范围内（21:00~9:30）
+      const isOffWorkTime = bj.hour >= 21 || bj.hour < 9 || (bj.hour === 9 && bj.minute < 30);
+      
+      if (isOffWorkTime) {
+        countdownEl.textContent = '下班了，好好休息吧';
+        countdownEl.classList.add('small-text');
+        statusEl.innerHTML = `当前北京时间 <span>${pad(bj.hour)}:${pad(bj.minute)}:${pad(bj.second)}</span>`;
+        return;
+      }
+      
+      // 移除小字体类（如果存在）
+      countdownEl.classList.remove('small-text');
       
       const target = nextTargetUtc(bj);
       const diff = target - now.getTime();
